@@ -35,6 +35,11 @@ export interface HenchmanGroup {
 export interface Hero {
   id: string;
   name: string;
+  /**
+   * Has extra "Transformed" cards on top of its 14 Hero Deck cards. They are set aside in the
+   * Transformation Pile, never shuffled into the Hero Deck.
+   */
+  transformed?: boolean;
 }
 
 /**

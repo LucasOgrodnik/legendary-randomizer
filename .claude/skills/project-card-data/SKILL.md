@@ -7,7 +7,8 @@ description: >-
   looks wrong. Triggers on "add expansion", "new set", "card data", "alwaysLeads", "Always Leads",
   "scheme setup", "wrong twists", "dc-core", "ALL_SETS", "missing scheme", "Joker", "Lex Luthor",
   "Deathstroke", "see card", "Kingdom Come", "Mankind Liberation Front",
-  "requiredHeroes", "sideDeck", "Themyscira", "12 Labors".
+  "requiredHeroes", "sideDeck", "Themyscira", "12 Labors", "Transformed", "14 cards",
+  "Transformation Pile".
 ---
 
 # project — Card data
@@ -37,7 +38,16 @@ Game", "Game Setup", "Solo Mode") and Upper Deck's sponsored previews on icv2.co
 | Masterminds → Always Leads (cards) | Captain Cold → Rogues; Circe → Beastiamorphs (henchmen); Deathstroke → Titans for Hire; The Joker → any "Gotham City"/"Arkham Asylum" group = Gotham City Underworld in core; Lex Luthor → Legion of Doom |
 | Villain groups | Fearsome Five, Gotham City Underworld, Legion of Doom, Rogues, Superman Revenge Squad, Titans for Hire, Villainy Inc. |
 | Henchmen | Beastiamorphs, Devoted Goons, H.I.V.E. Soldiers, The Manhunters |
-| Heroes | Aquaman, Batman, Black Canary, Cyborg, Green Arrow, Green Lantern, Hawkgirl, Martian Manhunter, Nightwing, Starfire, Superman, The Flash, Wonder Woman, Zatanna |
+| Heroes (14 cards each in the Hero Deck) | Aquaman, Batman, Black Canary, Cyborg, Green Arrow, Green Lantern, Hawkgirl, Martian Manhunter, Nightwing, Starfire, Superman, The Flash, Wonder Woman, Zatanna |
+
+### Hero card counts and "Transformed" cards
+
+Rulebook "Game Contents": every hero has exactly **14** Hero Deck cards (1 rare, 3 uncommons, 2×5
+commons), and the box also has **15 Transformed Hero cards** spread over "several Heroes". Those are
+set aside in the Transformation Pile, never in the Hero Deck, so a hero like Superman has more than 14
+cards physically but still 14 in the deck. `Hero.transformed: true` is set only where verified in the
+rulebook text: **Superman** and **Martian Manhunter**. Other heroes may have Transformed cards too
+(15 cards total) — confirm from the physical cards before flagging them.
 
 ## Schemes (transcribed from photos of the 9 physical cards)
 

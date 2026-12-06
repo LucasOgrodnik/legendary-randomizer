@@ -163,6 +163,12 @@ export function generateSetup(opts: GenerateOptions): Setup {
   if (scheme.twists === undefined) {
     notes.push(`Twist count for ${scheme.name} is not in the app yet: read the Scheme card.`);
   }
+  const transformed = heroes.filter((p) => p.item.transformed).map((p) => p.item.name);
+  if (transformed.length > 0) {
+    notes.push(
+      `Set aside the "Transformed" cards of ${transformed.join(' and ')} in the Transformation Pile (not in the Hero Deck).`,
+    );
+  }
   notes.push(...(scheme.notes ?? []));
 
   return {
@@ -221,15 +227,38 @@ export function reroll(
     exclude = [target.id];
     keep[target.kind] = keep[target.kind]?.filter((id) => id !== target.id);
   }
+  let next: Setup;
   try {
-    return generateSetup({ players: setup.players, setIds: setup.setIds, catalogue, rng, keep, exclude });
+    next = generateSetup({ players: setup.players, setIds: setup.setIds, catalogue, rng, keep, exclude });
   } catch (e) {
     // Nothing else to draw: retry allowing the excluded card back.
-    if (e instanceof SetupError) {
-      return generateSetup({ players: setup.players, setIds: setup.setIds, catalogue, rng, keep });
-    }
-    throw e;
+    if (!(e instanceof SetupError)) throw e;
+    next = generateSetup({ players: setup.players, setIds: setup.setIds, catalogue, rng, keep });
   }
+  // Keep every surviving card on its row so the new card replaces the old one in place.
+  next.villainGroups = keepPositions(setup.villainGroups, next.villainGroups);
+  next.henchmen = keepPositions(setup.henchmen, next.henchmen);
+  next.heroes = keepPositions(setup.heroes, next.heroes);
+  if (next.sideDeck && setup.sideDeck) {
+    next.sideDeck.villainGroups = keepPositions(setup.sideDeck.villainGroups, next.sideDeck.villainGroups);
+  }
+  return next;
+}
+
+/**
+ * Reorder `next` so that picks also present in `prev` stay at their previous index, and new picks
+ * fill the freed rows in order. Extra new picks (e.g. a scheme adding a group) go at the end.
+ */
+function keepPositions<T extends { id: string }>(prev: Pick<T>[], next: Pick<T>[]): Pick<T>[] {
+  const nextIds = new Set(next.map((p) => p.item.id));
+  const prevIds = new Set(prev.map((p) => p.item.id));
+  const fresh = next.filter((p) => !prevIds.has(p.item.id));
+  const out: Pick<T>[] = [];
+  for (const old of prev) {
+    if (nextIds.has(old.item.id)) out.push(next.find((p) => p.item.id === old.item.id)!);
+    else if (fresh.length > 0) out.push(fresh.shift()!);
+  }
+  return [...out, ...fresh];
 }
 
 function pickKeptOrRandom<T extends { id: string }>(
