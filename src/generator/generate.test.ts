@@ -34,7 +34,9 @@ describe('data integrity', () => {
     expect(dc.villainGroups).toHaveLength(7);
     expect(dc.henchmen).toHaveLength(4);
     expect(dc.heroes).toHaveLength(14);
-    expect(dc.schemes.length).toBeLessThanOrEqual(9);
+    expect(dc.schemes).toHaveLength(9);
+    // 11 Scheme Twist cards in the box.
+    for (const sc of dc.schemes) expect(sc.twists).toBeLessThanOrEqual(11);
   });
 });
 
@@ -46,9 +48,10 @@ describe('generateSetup', () => {
       const { v, h, he } = ids(s);
       for (const list of [v, h, he]) expect(new Set(list).size).toBe(list.length);
       const base = BASE_SETUP[players];
-      expect(v).toHaveLength(base.villainGroups);
-      expect(h).toHaveLength(base.henchmanGroups);
-      expect(he).toHaveLength(base.heroes);
+      expect(v.length).toBeGreaterThanOrEqual(base.villainGroups + (s.scheme.extraVillainGroups ?? 0));
+      expect(v.length).toBeLessThanOrEqual(base.villainGroups + (s.scheme.extraVillainGroups ?? 0) + 1);
+      expect(h).toHaveLength(base.henchmanGroups + (s.scheme.extraHenchmanGroups ?? 0));
+      expect(he).toHaveLength(s.scheme.heroes?.(players) ?? base.heroes);
       expect(s.counts.bystanders).toBe(base.bystanders);
       if (players > 1 && s.mastermind.alwaysLeads) expect([...v, ...h]).toContain(s.mastermind.alwaysLeads);
     }
@@ -72,7 +75,7 @@ describe('generateSetup', () => {
 
   it('ignores Always Leads in solo and splits henchmen 2 + 2', () => {
     for (let seed = 0; seed < 50; seed++) {
-      const s = gen(1, seed, { mastermind: 'captain-cold' });
+      const s = gen(1, seed, { mastermind: 'captain-cold', scheme: 'weaponize-chemo-against-the-city' });
       expect(s.villainGroups.every((p) => !p.requiredBy)).toBe(true);
       expect(s.counts.henchmanCardsPerGroup).toBe(2);
       expect(s.counts.henchmenInCity).toBe(2);
@@ -80,11 +83,55 @@ describe('generateSetup', () => {
   });
 
   it('flags missing data instead of inventing it', () => {
-    const s = gen(2, 1, { mastermind: 'the-joker', scheme: 'merge-earth-with-bizarro-world' });
+    const cat = withScheme({ id: 'test-scheme', name: 'Test' });
+    const s = gen(2, 1, { mastermind: 'the-joker', scheme: 'test-scheme' }, cat);
     expect(s.counts.twists).toBeUndefined();
     expect(s.notes.join(' ')).toMatch(/The Joker's Always Leads/);
     expect(s.notes.join(' ')).toMatch(/Twist count/);
+  });
+
+  it('applies the real DC scheme setups', () => {
+    const cc = { mastermind: 'captain-cold' };
     expect(gen(2, 1, { scheme: 'weaponize-chemo-against-the-city' }).counts.twists).toBe(7);
+
+    const star2 = gen(2, 1, { scheme: 'break-open-star-labs-virus-bank' });
+    expect(star2.counts.twists).toBe(10);
+    expect(star2.heroes).toHaveLength(4);
+    expect(gen(3, 1, { scheme: 'break-open-star-labs-virus-bank' }).heroes).toHaveLength(5);
+
+    const bizarro = gen(2, 1, { ...cc, scheme: 'merge-earth-with-bizarro-world' });
+    expect(bizarro.counts.twists).toBe(8);
+    expect(ids(bizarro).v.sort()).toEqual(['legion-of-doom', 'rogues']);
+
+    for (const players of [1, 2, 5] as PlayerCount[]) {
+      const labors = gen(players, 2, { scheme: 'the-12-labors-of-all-star-superman' });
+      expect(labors.counts.twists).toBe(11);
+      expect(labors.heroes[0]).toMatchObject({ item: { id: 'superman' }, requiredBy: expect.any(String) });
+      expect(labors.heroes).toHaveLength(BASE_SETUP[players].heroes);
+    }
+
+    expect(gen(2, 1, { scheme: 'terrorize-citizens-with-joker-venom' }).villainGroups).toHaveLength(3);
+
+    const themy1 = gen(1, 3, { scheme: 'conquer-paradise-island-of-themyscira' });
+    expect(themy1.heroes).toHaveLength(4);
+    expect(ids(themy1).he).toContain('wonder-woman');
+    expect(gen(3, 3, { scheme: 'conquer-paradise-island-of-themyscira' }).heroes).toHaveLength(5);
+
+    expect(ids(gen(3, 1, { scheme: 'corrupt-the-leaders-of-gotham-city' })).v).toContain('gotham-city-underworld');
+    expect(gen(2, 1, { scheme: 'lash-city-with-deadly-tornado' }).counts.twists).toBe(9);
+  });
+
+  it('builds the Kingdom Come side deck from groups not in the Villain Deck', () => {
+    for (let seed = 0; seed < 50; seed++) {
+      const players = ((seed % 5) + 1) as PlayerCount;
+      const s = gen(players, seed, { scheme: 'kingdom-come' });
+      expect(s.villainGroups).toHaveLength(BASE_SETUP[players].villainGroups);
+      const side = s.sideDeck!.villainGroups.map((p) => p.item.id);
+      expect(side).toHaveLength(2);
+      expect(new Set([...ids(s).v, ...side]).size).toBe(s.villainGroups.length + 2);
+      expect(s.sideDeck!.bystanders).toBe(3);
+    }
+    expect(gen(2, 1, { scheme: 'lash-city-with-deadly-tornado' }).sideDeck).toBeUndefined();
   });
 
   it('applies scheme modifiers (synthetic scheme)', () => {
@@ -129,6 +176,16 @@ describe('generateSetup', () => {
 });
 
 describe('reroll', () => {
+  it('rerolls one side-deck group and keeps the rest', () => {
+    const s = gen(3, 7, { scheme: 'kingdom-come' });
+    const [a, b] = s.sideDeck!.villainGroups.map((p) => p.item.id);
+    const r = reroll(s, { kind: 'sideVillainGroups', id: a! }, ALL_SETS, seededRng(3));
+    const side = r.sideDeck!.villainGroups.map((p) => p.item.id);
+    expect(side).toContain(b);
+    expect(side).not.toContain(a);
+    expect(ids(r).v).toEqual(ids(s).v);
+  });
+
   it('changes only the targeted hero', () => {
     const s = gen(3, 5);
     const target = s.heroes[1]!.item.id;
@@ -140,7 +197,7 @@ describe('reroll', () => {
   });
 
   it('drops the old lead group when the mastermind is rerolled', () => {
-    const s = gen(2, 6, { mastermind: 'captain-cold' });
+    const s = gen(2, 6, { mastermind: 'captain-cold', scheme: 'weaponize-chemo-against-the-city' });
     expect(ids(s).v).toContain('rogues');
     for (let seed = 0; seed < 20; seed++) {
       const r = reroll(s, { kind: 'mastermind' }, ALL_SETS, seededRng(seed));

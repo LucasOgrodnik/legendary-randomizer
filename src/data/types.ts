@@ -62,6 +62,13 @@ export interface Scheme {
   requiredVillainGroups?: string[];
   /** Henchman group ids that must be in the villain deck. */
   requiredHenchmen?: string[];
+  /** Hero ids that must be in the hero deck (they take normal hero slots first). */
+  requiredHeroes?: string[];
+  /**
+   * A separate deck built at setup from extra villain groups + bystanders, NOT shuffled into the
+   * villain deck (e.g. Kingdom Come's "Mankind Liberation Front").
+   */
+  sideDeck?: { name: string; villainGroups: number; bystanders: number };
   /** Human-readable setup reminders (English). */
   notes?: string[];
 }

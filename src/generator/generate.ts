@@ -24,6 +24,8 @@ export interface Setup {
   villainGroups: Pick<VillainGroup>[];
   henchmen: Pick<HenchmanGroup>[];
   heroes: Pick<Hero>[];
+  /** Scheme side deck (not part of the villain deck), when the scheme has one. */
+  sideDeck?: { name: string; villainGroups: Pick<VillainGroup>[]; bystanders: number };
   counts: {
     /** Undefined when the scheme's twist count is not in the data yet. */
     twists?: number;
@@ -46,6 +48,7 @@ export interface Keep {
   villainGroups?: string[];
   henchmen?: string[];
   heroes?: string[];
+  sideVillainGroups?: string[];
 }
 
 export interface GenerateOptions {
@@ -81,6 +84,7 @@ export function generateSetup(opts: GenerateOptions): Setup {
   const all = {
     villainGroups: catalogue.flatMap((s) => s.villainGroups),
     henchmen: catalogue.flatMap((s) => s.henchmen),
+    heroes: catalogue.flatMap((s) => s.heroes),
   };
 
   const mastermind = pickKeptOrRandom(pool.masterminds, keep.mastermind, exclude, rng, 'Mastermind');
@@ -114,7 +118,30 @@ export function generateSetup(opts: GenerateOptions): Setup {
   const notes: string[] = [];
   const villainGroups = fill(pool.villainGroups, requiredVillains, villainSlots, keep.villainGroups, exclude, rng, 'Villain Groups');
   const henchmen = fill(pool.henchmen, requiredHenchmen, henchmanSlots, keep.henchmen, exclude, rng, 'Henchman Groups');
-  const heroes = fill(pool.heroes, [], heroSlots, keep.heroes, exclude, rng, 'Heroes');
+  const requiredHeroes: Pick<Hero>[] = [];
+  for (const id of scheme.requiredHeroes ?? []) {
+    const h = all.heroes.find((x) => x.id === id);
+    if (h) requiredHeroes.push({ item: h, requiredBy: `Required by ${scheme.name}` });
+  }
+  const heroes = fill(pool.heroes, requiredHeroes, heroSlots, keep.heroes, exclude, rng, 'Heroes');
+
+  let sideDeck: Setup['sideDeck'];
+  if (scheme.sideDeck) {
+    const used = new Set(villainGroups.map((p) => p.item.id));
+    sideDeck = {
+      name: scheme.sideDeck.name,
+      bystanders: scheme.sideDeck.bystanders,
+      villainGroups: fill(
+        pool.villainGroups.filter((v) => !used.has(v.id)),
+        [],
+        scheme.sideDeck.villainGroups,
+        keep.sideVillainGroups,
+        exclude,
+        rng,
+        'Villain Groups',
+      ),
+    };
+  }
 
   if (villainGroups.length > villainSlots) {
     notes.push(`Required groups exceed the usual count: ${villainGroups.length} Villain Groups instead of ${villainSlots}.`);
@@ -146,6 +173,7 @@ export function generateSetup(opts: GenerateOptions): Setup {
     villainGroups,
     henchmen,
     heroes,
+    sideDeck,
     counts: {
       twists: typeof scheme.twists === 'function' ? scheme.twists(players) : scheme.twists,
       bystanders: scheme.bystanders ?? base.bystanders,
@@ -162,7 +190,7 @@ export function generateSetup(opts: GenerateOptions): Setup {
 export type RerollTarget =
   | { kind: 'mastermind' }
   | { kind: 'scheme' }
-  | { kind: 'villainGroups' | 'henchmen' | 'heroes'; id: string };
+  | { kind: 'villainGroups' | 'henchmen' | 'heroes' | 'sideVillainGroups'; id: string };
 
 /**
  * Redraw one element of a setup, keeping everything else that is still valid.
@@ -183,6 +211,7 @@ export function reroll(
     villainGroups: free(setup.villainGroups),
     henchmen: free(setup.henchmen),
     heroes: free(setup.heroes),
+    sideVillainGroups: setup.sideDeck ? free(setup.sideDeck.villainGroups) : undefined,
   };
   let exclude: string[];
   if (target.kind === 'mastermind' || target.kind === 'scheme') {

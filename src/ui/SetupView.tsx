@@ -22,6 +22,18 @@ export function SetupView({ setup, onReroll }: Props) {
         <PickList picks={setup.villainGroups} onReroll={(id) => onReroll({ kind: 'villainGroups', id })} />
       </Card>
 
+      {setup.sideDeck && (
+        <Card
+          title={`${setup.sideDeck.name} deck (${setup.sideDeck.villainGroups.length} groups + ${setup.sideDeck.bystanders} Bystanders)`}
+          accent="villain"
+        >
+          <PickList
+            picks={setup.sideDeck.villainGroups}
+            onReroll={(id) => onReroll({ kind: 'sideVillainGroups', id })}
+          />
+        </Card>
+      )}
+
       <Card title={henchmenTitle(setup)} accent="villain">
         <PickList picks={setup.henchmen} onReroll={(id) => onReroll({ kind: 'henchmen', id })} />
       </Card>

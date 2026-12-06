@@ -2,11 +2,12 @@
 name: project-card-data
 description: >-
   Documents the Legendary DC card catalogue bundled in the app: the GameSet data model (masterminds,
-  schemes, villain groups, henchmen, heroes), how scheme setup rules are encoded, which data is still
-  missing, and how to add an expansion. Use when adding/fixing cards or sets, or when a scheme's setup
+  schemes, villain groups, henchmen, heroes), how scheme setup rules are encoded, the 9 DC schemes,
+  which data is still missing, and how to add an expansion. Use when adding/fixing cards or sets, or when a scheme's setup
   looks wrong. Triggers on "add expansion", "new set", "card data", "alwaysLeads", "Always Leads",
   "scheme setup", "wrong twists", "dc-core", "ALL_SETS", "missing scheme", "Joker", "Lex Luthor",
-  "Deathstroke", "see card".
+  "Deathstroke", "see card", "Kingdom Come", "Mankind Liberation Front",
+  "requiredHeroes", "sideDeck", "Themyscira", "12 Labors".
 ---
 
 # project — Card data
@@ -37,14 +38,27 @@ Game", "Game Setup", "Solo Mode") and Upper Deck's sponsored previews on icv2.co
 | Villain groups | Fearsome Five, Gotham City Underworld, Legion of Doom, Rogues, Superman Revenge Squad, Titans for Hire, Villainy Inc. |
 | Henchmen | Beastiamorphs, Devoted Goons, H.I.V.E. Soldiers, The Manhunters |
 | Heroes | Aquaman, Batman, Black Canary, Cyborg, Green Arrow, Green Lantern, Hawkgirl, Martian Manhunter, Nightwing, Starfire, Superman, The Flash, Wonder Woman, Zatanna |
-| Schemes known | Weaponize Chemo Against the City (7 twists), Merge Earth with Bizarro World (twists unknown) |
+
+## Schemes (transcribed from photos of the 9 physical cards)
+
+| Scheme | Twists | Modelled as |
+|---|---|---|
+| Weaponize Chemo Against the City | 7 | — |
+| Break Open S.T.A.R. Labs Virus Bank | 10 | `heroes`: 4 at exactly 2 players |
+| Merge Earth with Bizarro World | 8 | `requiredVillainGroups: legion-of-doom` + note (set Bizarro aside) |
+| The 12 Labors of All-Star Superman | 11 | `requiredHeroes: superman` + note (Wound as "Labor of Superman") |
+| Terrorize Citizens with Joker Venom | 8 | `extraVillainGroups: 1` |
+| Conquer Paradise Island of Themyscira | 11 | `requiredHeroes: wonder-woman`, `heroes`: 4 in solo, notes (Invading Armies, 30 Amazon Warrior bystanders) |
+| Kingdom Come | 8 | `sideDeck`: "Mankind Liberation Front" = 2 extra villain groups + 3 bystanders, NOT in the Villain Deck |
+| Corrupt the Leaders of Gotham City | 11 | card says "a Gotham City or Arkham Asylum group" → `requiredVillainGroups: gotham-city-underworld` (only match in core) |
+| Lash City with Deadly Tornado | 9 | note (Scheme above the Sewers as the "Tornado") |
+
+Only the **Setup** lines are encoded; Twist/Evil Wins text stays on the cards.
 
 ## Missing data (do NOT invent — get it from the physical cards)
 
-- `alwaysLeads` of **Deathstroke, The Joker, Lex Luthor** (not in rulebook nor previews).
-- **7 of the 9 schemes**, and the twist count / setup of Merge Earth with Bizarro World.
-- BoardGameGeek (Cloudflare + API token) can't be read from the cloud session; the rulebook only
-  gives examples.
+- `alwaysLeads` of **Deathstroke, The Joker, Lex Luthor** (not in the rulebook nor previews; BGG
+  answers 403 to automated readers, and bypassing its bot protection is not allowed).
 
 The model tolerates gaps: `alwaysLeads?` undefined ⇒ no constraint + a UI note; `twists?` undefined ⇒
 the UI shows "see card" + a note. When filling a gap, also tighten the tests in
@@ -59,7 +73,9 @@ the UI shows "see card" + a note. When filling a gap, also tighten the tests in
 - `Scheme` setup is structured modifiers, all optional: `twists` (number or fn of players),
   `heroes(p)` (override, `undefined` = keep base), `bystanders` (override), `wounds(p)` (only when the
   scheme limits wounds — by default the whole Wound deck is used), `extraVillainGroups`,
-  `extraHenchmanGroups`, `requiredVillainGroups`, `requiredHenchmen`. Anything else goes in `notes`
+  `extraHenchmanGroups`, `requiredVillainGroups`, `requiredHenchmen`, `requiredHeroes`, `sideDeck`
+  (`{name, villainGroups, bystanders}`: a separate deck NOT shuffled into the Villain Deck). Anything
+  else goes in `notes`
   (English, displayed as-is). Rulebook: "extra Villain Group" = an 8-card villain group, never henchmen;
   "add a Henchman Group" = all 10 cards, even in solo.
 - Names are the official English card names; UI labels are English too.

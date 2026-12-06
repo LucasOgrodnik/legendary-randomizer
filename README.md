@@ -16,6 +16,6 @@ Sur téléphone : ouvrir l'app déployée puis « Ajouter à l'écran d'accueil 
 
 Interface de l'app en anglais.
 
-Données encore incomplètes : 7 des 9 manigances et le « Always Leads » de Deathstroke, The Joker et Lex Luthor sont à saisir depuis les cartes (voir `src/data/sets/dc-core.ts`).
+Les 9 Schemes sont saisis depuis les cartes. Il reste à saisir le « Always Leads » de Deathstroke, The Joker et Lex Luthor (voir `src/data/sets/dc-core.ts`).
 
 La documentation du code vit dans un arbre de skills (`.claude/skills/`), point d'entrée `project-architecture`. Voir `CLAUDE.md`.

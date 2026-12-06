@@ -39,7 +39,8 @@ export function save(settings: Settings, setup?: Setup) {
     scheme: setup.scheme.id,
     villainGroups: setup.villainGroups.filter((p) => !p.requiredBy).map((p) => p.item.id),
     henchmen: setup.henchmen.filter((p) => !p.requiredBy).map((p) => p.item.id),
-    heroes: setup.heroes.map((p) => p.item.id),
+    heroes: setup.heroes.filter((p) => !p.requiredBy).map((p) => p.item.id),
+    sideVillainGroups: setup.sideDeck?.villainGroups.map((p) => p.item.id),
   };
   try {
     localStorage.setItem(KEY, JSON.stringify({ settings, last } satisfies Saved));
