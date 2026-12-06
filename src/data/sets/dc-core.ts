@@ -5,9 +5,8 @@ import type { GameSet } from '../types';
  * Box contents: 5 masterminds, 9 schemes, 7 villain groups, 4 henchman groups, 14 heroes.
  *
  * Sources: official core rulebook (Upper Deck, 2026), Upper Deck's sponsored previews on ICv2, and
- * photos of the 9 physical Scheme cards (Setup lines transcribed).
- * Data still MISSING — fill it from the physical cards: "Always Leads" of The Joker, Lex Luthor
- * and Deathstroke.
+ * photos of the physical cards (9 Scheme "Setup" lines, 5 Mastermind "Always Leads" lines).
+ * The set is complete for setup purposes.
  */
 export const dcCoreSet: GameSet = {
   id: 'dc-core',
@@ -15,9 +14,10 @@ export const dcCoreSet: GameSet = {
   masterminds: [
     { id: 'captain-cold', name: 'Captain Cold', alwaysLeads: 'rogues' },
     { id: 'circe', name: 'Circe', alwaysLeads: 'beastiamorphs' },
-    { id: 'deathstroke', name: 'Deathstroke' },
-    { id: 'the-joker', name: 'The Joker' },
-    { id: 'lex-luthor', name: 'Lex Luthor' },
+    { id: 'deathstroke', name: 'Deathstroke', alwaysLeads: 'titans-for-hire' },
+    // Card: Any "Gotham City" or "Arkham Asylum" Villain Group; only one exists in the core set.
+    { id: 'the-joker', name: 'The Joker', alwaysLeads: 'gotham-city-underworld' },
+    { id: 'lex-luthor', name: 'Lex Luthor', alwaysLeads: 'legion-of-doom' },
   ],
   villainGroups: [
     { id: 'fearsome-five', name: 'Fearsome Five' },

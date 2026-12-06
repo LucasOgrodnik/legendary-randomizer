@@ -16,6 +16,6 @@ Sur téléphone : ouvrir l'app déployée puis « Ajouter à l'écran d'accueil 
 
 Interface de l'app en anglais.
 
-Les 9 Schemes sont saisis depuis les cartes. Il reste à saisir le « Always Leads » de Deathstroke, The Joker et Lex Luthor (voir `src/data/sets/dc-core.ts`).
+Toutes les données de mise en place de la boîte de base (9 Schemes, « Always Leads » des 5 Masterminds) sont saisies depuis les cartes (voir `src/data/sets/dc-core.ts`).
 
 La documentation du code vit dans un arbre de skills (`.claude/skills/`), point d'entrée `project-architecture`. Voir `CLAUDE.md`.

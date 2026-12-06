@@ -35,6 +35,8 @@ describe('data integrity', () => {
     expect(dc.henchmen).toHaveLength(4);
     expect(dc.heroes).toHaveLength(14);
     expect(dc.schemes).toHaveLength(9);
+    for (const m of dc.masterminds) expect(m.alwaysLeads).toBeDefined();
+    for (const sc of dc.schemes) expect(sc.twists).toBeDefined();
     // 11 Scheme Twist cards in the box.
     for (const sc of dc.schemes) expect(sc.twists).toBeLessThanOrEqual(11);
   });
@@ -71,6 +73,9 @@ describe('generateSetup', () => {
       requiredBy: expect.any(String),
     });
     expect(ids(gen(3, 4, { mastermind: 'captain-cold' })).v).toContain('rogues');
+    expect(ids(gen(3, 4, { mastermind: 'lex-luthor' })).v).toContain('legion-of-doom');
+    expect(ids(gen(3, 4, { mastermind: 'the-joker' })).v).toContain('gotham-city-underworld');
+    expect(ids(gen(3, 4, { mastermind: 'deathstroke' })).v).toContain('titans-for-hire');
   });
 
   it('ignores Always Leads in solo and splits henchmen 2 + 2', () => {
@@ -83,10 +88,12 @@ describe('generateSetup', () => {
   });
 
   it('flags missing data instead of inventing it', () => {
-    const cat = withScheme({ id: 'test-scheme', name: 'Test' });
-    const s = gen(2, 1, { mastermind: 'the-joker', scheme: 'test-scheme' }, cat);
+    const cat = withScheme({ id: 'test-scheme', name: 'Test' }).map((set) =>
+      set.id === SET ? { ...set, masterminds: [...set.masterminds, { id: 'test-mm', name: 'Test MM' }] } : set,
+    );
+    const s = gen(2, 1, { mastermind: 'test-mm', scheme: 'test-scheme' }, cat);
     expect(s.counts.twists).toBeUndefined();
-    expect(s.notes.join(' ')).toMatch(/The Joker's Always Leads/);
+    expect(s.notes.join(' ')).toMatch(/Test MM's Always Leads/);
     expect(s.notes.join(' ')).toMatch(/Twist count/);
   });
 
