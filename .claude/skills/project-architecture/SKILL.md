@@ -31,6 +31,7 @@ static (Vite `base: './'`), so it can be hosted anywhere (e.g. GitHub Pages).
 | `src/generator/` | Pure setup-drawing engine, player-count rules, RNG, tests → [[project-setup-generator]] |
 | `src/ui/` | React screens (`App.tsx`, `SetupView.tsx`), `storage.ts` (localStorage), `styles.css` |
 | `public/` | PWA manifest, SVG icon, minimal network-first service worker |
+| `.github/workflows/deploy-pages.yml` | CI/CD: on push to `main` (or manual run) → `npm ci`, `npm test`, `npm run build`, publish `dist/` to GitHub Pages |
 
 Dependency direction: `ui → generator → data`. The generator never imports UI or browser APIs.
 
@@ -56,6 +57,11 @@ Dependency direction: `ui → generator → data`. The generator never imports U
 - Card ids are kebab-case and must be unique across all sets (enforced by a test).
 - Recoverable draw failures throw `SetupError` (English message shown to the user); anything else is a bug.
 - Commands: `npm run dev`, `npm test`, `npm run build` (runs `tsc -b` then `vite build`).
+- **Deploy:** GitHub Pages via the workflow above; URL `https://<owner>.github.io/legendary-randomizer/`
+  (works under that sub-path because Vite `base: './'` and the manifest/SW use relative paths).
+  Requires repo Settings → Pages → Source "GitHub Actions"; the repo is private, which needs a paid
+  GitHub plan for Pages (or making the repo public). The cloud session's GitHub proxy can't call the
+  Pages API, so that setting is done by the user.
 - Run/screenshot: `npm run build && npx vite preview`, then drive it with Playwright (phone emulation).
 
 ---

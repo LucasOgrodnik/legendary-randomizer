@@ -12,7 +12,10 @@ npm test         # tests du moteur de tirage
 npm run build    # build statique dans dist/
 ```
 
-Sur téléphone : ouvrir l'app déployée puis « Ajouter à l'écran d'accueil ».
+Déploiement : chaque push sur `main` publie l'app sur GitHub Pages (`.github/workflows/deploy-pages.yml`).
+Réglage à faire une fois : *Settings → Pages → Source : GitHub Actions*.
+
+Sur téléphone : ouvrir https://lucasogrodnik.github.io/legendary-randomizer/ puis « Ajouter à l'écran d'accueil ».
 
 Interface de l'app en anglais.
 
