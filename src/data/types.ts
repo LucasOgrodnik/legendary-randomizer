@@ -1,0 +1,61 @@
+/** Card data model. Ids are kebab-case and unique across ALL sets. */
+
+export type PlayerCount = 1 | 2 | 3 | 4 | 5;
+
+export interface GameSet {
+  id: string;
+  name: string;
+  masterminds: Mastermind[];
+  schemes: Scheme[];
+  villainGroups: VillainGroup[];
+  henchmen: HenchmanGroup[];
+  heroes: Hero[];
+}
+
+export interface Mastermind {
+  id: string;
+  name: string;
+  /** "Always Leads": id of a villain group OR a henchman group that must be in the villain deck. */
+  alwaysLeads: string;
+}
+
+export interface VillainGroup {
+  id: string;
+  name: string;
+}
+
+export interface HenchmanGroup {
+  id: string;
+  name: string;
+}
+
+export interface Hero {
+  id: string;
+  name: string;
+}
+
+/**
+ * A scheme's setup, expressed as structured modifiers applied on top of the
+ * player-count table (see generator/rules.ts). Anything that cannot be modelled
+ * goes into `notes` and is shown verbatim to the players.
+ */
+export interface Scheme {
+  id: string;
+  name: string;
+  /** Number of Scheme Twists, possibly depending on player count. */
+  twists: number | ((players: PlayerCount) => number);
+  /** Replaces the base hero count. */
+  heroes?: (players: PlayerCount) => number | undefined;
+  /** Replaces the base number of bystanders in the villain deck. */
+  bystanders?: number;
+  /** Replaces the default wound stack (30). */
+  wounds?: (players: PlayerCount) => number;
+  extraVillainGroups?: number;
+  extraHenchmanGroups?: number;
+  /** Villain group ids that must be in the villain deck (they take normal slots first). */
+  requiredVillainGroups?: string[];
+  /** Henchman group ids that must be in the villain deck. */
+  requiredHenchmen?: string[];
+  /** Human-readable setup reminders (French). */
+  notes?: string[];
+}

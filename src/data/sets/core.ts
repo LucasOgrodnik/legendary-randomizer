@@ -1,0 +1,108 @@
+import type { GameSet } from '../types';
+
+/** Legendary: A Marvel Deck Building Game — core set (2012). */
+export const coreSet: GameSet = {
+  id: 'core',
+  name: 'Boîte de base',
+  masterminds: [
+    { id: 'dr-doom', name: 'Dr. Doom', alwaysLeads: 'doombot-legion' },
+    { id: 'loki', name: 'Loki', alwaysLeads: 'enemies-of-asgard' },
+    { id: 'magneto', name: 'Magneto', alwaysLeads: 'brotherhood' },
+    { id: 'red-skull', name: 'Red Skull', alwaysLeads: 'hydra' },
+  ],
+  villainGroups: [
+    { id: 'brotherhood', name: 'Brotherhood' },
+    { id: 'enemies-of-asgard', name: 'Enemies of Asgard' },
+    { id: 'hydra', name: 'HYDRA' },
+    { id: 'masters-of-evil', name: 'Masters of Evil' },
+    { id: 'radiation', name: 'Radiation' },
+    { id: 'skrulls', name: 'Skrulls' },
+    { id: 'spider-foes', name: 'Spider-Foes' },
+  ],
+  henchmen: [
+    { id: 'doombot-legion', name: 'Doombot Legion' },
+    { id: 'hand-ninjas', name: 'Hand Ninjas' },
+    { id: 'savage-land-mutates', name: 'Savage Land Mutates' },
+    { id: 'sentinel', name: 'Sentinel' },
+  ],
+  heroes: [
+    { id: 'black-widow', name: 'Black Widow' },
+    { id: 'captain-america', name: 'Captain America' },
+    { id: 'cyclops', name: 'Cyclops' },
+    { id: 'deadpool', name: 'Deadpool' },
+    { id: 'emma-frost', name: 'Emma Frost' },
+    { id: 'gambit', name: 'Gambit' },
+    { id: 'hawkeye', name: 'Hawkeye' },
+    { id: 'hulk', name: 'Hulk' },
+    { id: 'iron-man', name: 'Iron Man' },
+    { id: 'nick-fury', name: 'Nick Fury' },
+    { id: 'rogue', name: 'Rogue' },
+    { id: 'spider-man', name: 'Spider-Man' },
+    { id: 'storm', name: 'Storm' },
+    { id: 'thor', name: 'Thor' },
+    { id: 'wolverine', name: 'Wolverine' },
+  ],
+  schemes: [
+    {
+      id: 'legacy-virus',
+      name: 'The Legacy Virus',
+      twists: 8,
+      wounds: (p) => 6 * p,
+      notes: ['La pile de Blessures contient 6 Blessures par joueur.'],
+    },
+    {
+      id: 'midtown-bank-robbery',
+      name: 'Midtown Bank Robbery',
+      twists: 8,
+      bystanders: 12,
+      notes: ['12 Témoins au total dans le paquet Vilains.'],
+    },
+    {
+      id: 'negative-zone-prison-breakout',
+      name: 'Negative Zone Prison Breakout',
+      twists: 8,
+      extraHenchmanGroups: 1,
+      notes: ['Ajouter un groupe de Sbires supplémentaire (10 cartes) au paquet Vilains.'],
+    },
+    {
+      id: 'portals-to-the-dark-dimension',
+      name: 'Portals to the Dark Dimension',
+      twists: 7,
+      notes: ['Chaque Rebondissement est un Portail des Ténèbres.'],
+    },
+    {
+      id: 'replace-earths-leaders-with-killbots',
+      name: "Replace Earth's Leaders with Killbots",
+      twists: 5,
+      bystanders: 18,
+      notes: [
+        '3 Rebondissements supplémentaires à côté de la Manigance.',
+        '18 Témoins au total dans le paquet Vilains (ce sont des Killbots).',
+      ],
+    },
+    {
+      id: 'secret-invasion-of-the-skrull-shapeshifters',
+      name: 'Secret Invasion of the Skrull Shapeshifters',
+      twists: 8,
+      heroes: () => 6,
+      requiredVillainGroups: ['skrulls'],
+      notes: [
+        '6 Héros dans la pioche Héros.',
+        'Le groupe Skrulls est obligatoire.',
+        'Mélanger 12 cartes Héros aléatoires de la pioche Héros dans le paquet Vilains.',
+      ],
+    },
+    {
+      id: 'super-hero-civil-war',
+      name: 'Super Hero Civil War',
+      twists: (p) => (p >= 4 ? 5 : 8),
+      heroes: (p) => (p === 2 ? 4 : undefined),
+      notes: ['2-3 joueurs : 8 Rebondissements ; 4-5 joueurs : 5.', 'À 2 joueurs, seulement 4 Héros.'],
+    },
+    {
+      id: 'unleash-the-power-of-the-cosmic-cube',
+      name: 'Unleash the Power of the Cosmic Cube',
+      twists: 8,
+    },
+  ],
+};

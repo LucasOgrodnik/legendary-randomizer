@@ -1,0 +1,14 @@
+{
+  "name": "Legendary Randomizer",
+  "short_name": "Legendary",
+  "description": "Tirage aléatoire d'un setup Legendary (Marvel)",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#121212",
+  "theme_color": "#b71c1c",
+  "icons": [
+    { "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }
+  ]
+}
