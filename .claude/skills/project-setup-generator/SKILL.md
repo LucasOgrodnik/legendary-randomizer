@@ -6,7 +6,8 @@ description: >-
   Keep/exclude mechanism used for rerolling and persistence. Use when changing draw rules, debugging a
   wrong setup, or touching rerolls. Triggers on "generateSetup", "reroll", "tirage", "relancer",
   "SetupError", "BASE_SETUP", "player count", "nombre de joueurs", "exceed", "Keep",
-  "side deck", "sideVillainGroups", "required hero".
+  "side deck", "sideVillainGroups", "required hero", "keepPositions",
+  "reroll changes all heroes", "list shifts".
 ---
 
 # project — Setup generator
@@ -52,14 +53,14 @@ Sidekicks decks use all cards owned, so wounds are only shown when a scheme sets
 3. **Required picks** (tagged `requiredBy`): mastermind's `alwaysLeads` + scheme `required*`
    (villain groups, henchmen, heroes), resolved against the **whole catalogue**.
 4. `fill`: required first → kept ids (until slots full) → shuffled random. Required picks are never
-   dropped: if they exceed slots the list **overflows** and a "exceed the usual count" note is added. Tested with
-   synthetic schemes (`withScheme` in the test file) since the real DC schemes with modifiers aren't
-   entered yet.
+   dropped: if they exceed slots the list **overflows** and an "exceed the usual count" note is added (no real DC
+   combination overflows; tested with synthetic schemes via `withScheme` in the test file).
 5. **Side deck** (`scheme.sideDeck`, e.g. Kingdom Come): `fill` again from the villain-group pool
    minus the groups already in the Villain Deck → `setup.sideDeck.villainGroups` (rerollable, kind
    `sideVillainGroups`, kept via `Keep.sideVillainGroups`).
 6. Notes: solo reminders, missing data warnings (`alwaysLeads`/`twists` undefined — see
-   [[project-card-data]]), then the scheme's own `notes`.
+   [[project-card-data]]), a "set aside the Transformed cards" reminder when a hero with
+   `transformed: true` is drawn, then the scheme's own `notes`.
 7. Not enough cards → `SetupError` (English message, shown in UI).
 
 ## `reroll` invariant
@@ -67,4 +68,13 @@ Sidekicks decks use all cards owned, so wounds are only shown when a scheme sets
 Builds a `Keep` from current ids **excluding `requiredBy` picks**, removes the target, excludes its id,
 and regenerates. Excluding required picks from `Keep` is what makes rerolling the mastermind drop the
 old leader's group instead of keeping it as a free pick (tested). If exclusion empties the pool, it
-retries without the exclusion.
+retries without the exclusion (e.g. Kingdom Come at 5 players uses all 7 villain groups, so a group
+reroll gives the same group back).
+
+After regenerating, `keepPositions(prev, next)` reorders every list (villain groups, henchmen,
+heroes, side deck) so surviving cards keep their row and the new card takes the freed row.
+
+**Bug history:** `fill` puts required picks first, then kept ids, then random ones, so a rerolled
+card used to be appended at the END and every row below it shifted up; users saw "the whole list
+changes when I reroll the first hero". Invariant: a reroll changes exactly one row (test "replaces a
+rerolled card in place"). Don't remove `keepPositions` when touching `fill`.

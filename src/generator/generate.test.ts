@@ -128,6 +128,19 @@ describe('generateSetup', () => {
     expect(gen(2, 1, { scheme: 'lash-city-with-deadly-tornado' }).counts.twists).toBe(9);
   });
 
+  it('reminds to set aside Transformed cards for Superman and Martian Manhunter only', () => {
+    const s = gen(2, 1, { scheme: 'the-12-labors-of-all-star-superman' });
+    const note = s.notes.find((n) => n.includes('Transformation Pile'));
+    expect(note).toContain('Superman');
+    const hasMm = ids(s).he.includes('martian-manhunter');
+    expect(note!.includes('Martian Manhunter')).toBe(hasMm);
+    for (let seed = 0; seed < 50; seed++) {
+      const r = gen(2, seed, { scheme: 'weaponize-chemo-against-the-city' });
+      const expected = ids(r).he.some((id) => id === 'superman' || id === 'martian-manhunter');
+      expect(r.notes.some((n) => n.includes('Transformation Pile'))).toBe(expected);
+    }
+  });
+
   it('builds the Kingdom Come side deck from groups not in the Villain Deck', () => {
     for (let seed = 0; seed < 50; seed++) {
       const players = ((seed % 5) + 1) as PlayerCount;
@@ -183,6 +196,28 @@ describe('generateSetup', () => {
 });
 
 describe('reroll', () => {
+  it('replaces a rerolled card in place: every other row stays identical (bug: list shifted up)', () => {
+    for (let seed = 0; seed < 100; seed++) {
+      const players = ((seed % 5) + 1) as PlayerCount;
+      const s = gen(players, seed);
+      for (const kind of ['heroes', 'villainGroups', 'henchmen'] as const) {
+        s[kind].forEach((pick, i) => {
+          if (pick.requiredBy) return;
+          const r = reroll(s, { kind, id: pick.item.id }, ALL_SETS, seededRng(seed + i));
+          const before = s[kind].map((p) => p.item.id);
+          const after = r[kind].map((p) => p.item.id);
+          expect(after).toHaveLength(before.length);
+          // Only exception: no unused card left to draw (e.g. Kingdom Come at 5 players uses all 7 groups).
+          const exhausted = kind === 'villainGroups' && s.villainGroups.length + (s.sideDeck?.villainGroups.length ?? 0) === 7;
+          after.forEach((id, j) => {
+            if (j !== i) expect(id).toBe(before[j]);
+            else if (!exhausted) expect(id).not.toBe(pick.item.id);
+          });
+        });
+      }
+    }
+  });
+
   it('rerolls one side-deck group and keeps the rest', () => {
     const s = gen(3, 7, { scheme: 'kingdom-come' });
     const [a, b] = s.sideDeck!.villainGroups.map((p) => p.item.id);
