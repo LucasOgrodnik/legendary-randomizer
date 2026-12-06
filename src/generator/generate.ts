@@ -69,7 +69,7 @@ export function generateSetup(opts: GenerateOptions): Setup {
   const exclude = new Set(opts.exclude ?? []);
 
   const selected = catalogue.filter((s) => opts.setIds.includes(s.id));
-  if (selected.length === 0) throw new SetupError('Sélectionne au moins une extension.');
+  if (selected.length === 0) throw new SetupError('Select at least one set.');
 
   const pool = {
     masterminds: selected.flatMap((s) => s.masterminds),
@@ -83,8 +83,8 @@ export function generateSetup(opts: GenerateOptions): Setup {
     henchmen: catalogue.flatMap((s) => s.henchmen),
   };
 
-  const mastermind = pickKeptOrRandom(pool.masterminds, keep.mastermind, exclude, rng, 'cerveau');
-  const scheme = pickKeptOrRandom(pool.schemes, keep.scheme, exclude, rng, 'manigance');
+  const mastermind = pickKeptOrRandom(pool.masterminds, keep.mastermind, exclude, rng, 'Mastermind');
+  const scheme = pickKeptOrRandom(pool.schemes, keep.scheme, exclude, rng, 'Scheme');
 
   const base = BASE_SETUP[players];
   const villainSlots = base.villainGroups + (scheme.extraVillainGroups ?? 0);
@@ -96,7 +96,7 @@ export function generateSetup(opts: GenerateOptions): Setup {
   const requiredHenchmen: Pick<HenchmanGroup>[] = [];
   // Solo rule: ignore the mastermind's "Always Leads".
   const solo = players === 1;
-  const lead = `Toujours mené par ${mastermind.name}`;
+  const lead = `Always led by ${mastermind.name}`;
   const leadId = solo ? undefined : mastermind.alwaysLeads;
   const ledVillain = all.villainGroups.find((v) => v.id === leadId);
   const ledHenchman = all.henchmen.find((h) => h.id === leadId);
@@ -104,37 +104,37 @@ export function generateSetup(opts: GenerateOptions): Setup {
   if (ledHenchman) requiredHenchmen.push({ item: ledHenchman, requiredBy: lead });
   for (const id of scheme.requiredVillainGroups ?? []) {
     const v = all.villainGroups.find((g) => g.id === id);
-    if (v) requiredVillains.push({ item: v, requiredBy: `Exigé par ${scheme.name}` });
+    if (v) requiredVillains.push({ item: v, requiredBy: `Required by ${scheme.name}` });
   }
   for (const id of scheme.requiredHenchmen ?? []) {
     const h = all.henchmen.find((g) => g.id === id);
-    if (h) requiredHenchmen.push({ item: h, requiredBy: `Exigé par ${scheme.name}` });
+    if (h) requiredHenchmen.push({ item: h, requiredBy: `Required by ${scheme.name}` });
   }
 
   const notes: string[] = [];
-  const villainGroups = fill(pool.villainGroups, requiredVillains, villainSlots, keep.villainGroups, exclude, rng, 'groupes de Vilains');
-  const henchmen = fill(pool.henchmen, requiredHenchmen, henchmanSlots, keep.henchmen, exclude, rng, 'groupes de Sbires');
-  const heroes = fill(pool.heroes, [], heroSlots, keep.heroes, exclude, rng, 'Héros');
+  const villainGroups = fill(pool.villainGroups, requiredVillains, villainSlots, keep.villainGroups, exclude, rng, 'Villain Groups');
+  const henchmen = fill(pool.henchmen, requiredHenchmen, henchmanSlots, keep.henchmen, exclude, rng, 'Henchman Groups');
+  const heroes = fill(pool.heroes, [], heroSlots, keep.heroes, exclude, rng, 'Heroes');
 
   if (villainGroups.length > villainSlots) {
-    notes.push(`Groupes obligatoires en surnombre : ${villainGroups.length} groupes de Vilains au lieu de ${villainSlots}.`);
+    notes.push(`Required groups exceed the usual count: ${villainGroups.length} Villain Groups instead of ${villainSlots}.`);
   }
   if (henchmen.length > henchmanSlots) {
-    notes.push(`Groupes obligatoires en surnombre : ${henchmen.length} groupes de Sbires au lieu de ${henchmanSlots}.`);
+    notes.push(`Required groups exceed the usual count: ${henchmen.length} Henchman Groups instead of ${henchmanSlots}.`);
   }
   if (solo) {
     notes.push(
-      `Solo : 2 Sbires de « ${henchmen[0]?.item.name} » dans le paquet Vilains, 2 autres entrent dans la ville avant le 1er tour ; les 6 restants ne servent pas.`,
-      'Solo : on ignore le « Always Leads » du Cerveau.',
-      'Solo : après chaque Rebondissement, placez un Héros du QG coûtant 6 ou moins sous la pioche Héros.',
+      `Solo: 2 ${henchmen[0]?.item.name} in the Villain Deck; 2 more enter the city before your first turn; the other 6 are not used.`,
+      "Solo: ignore the Mastermind's Always Leads.",
+      'Solo: after each Scheme Twist, put a Hero from the HQ that costs 6 or less on the bottom of the Hero Deck.',
     );
-    if (henchmen.length > 1) notes.push('Solo : les groupes de Sbires ajoutés par la Manigance utilisent leurs 10 cartes.');
+    if (henchmen.length > 1) notes.push('Solo: Henchman Groups added by the Scheme use all 10 cards.');
   }
   if (!solo && !mastermind.alwaysLeads) {
-    notes.push(`« Always Leads » de ${mastermind.name} pas encore saisi : vérifiez la carte et ajoutez ce groupe.`);
+    notes.push(`${mastermind.name}'s Always Leads group is not in the app yet: check the card and add that group.`);
   }
   if (scheme.twists === undefined) {
-    notes.push(`Nombre de Rebondissements de ${scheme.name} pas encore saisi : lisez la carte Manigance.`);
+    notes.push(`Twist count for ${scheme.name} is not in the app yet: read the Scheme card.`);
   }
   notes.push(...(scheme.notes ?? []));
 
@@ -213,7 +213,7 @@ function pickKeptOrRandom<T extends { id: string }>(
   const kept = keptId ? pool.find((x) => x.id === keptId) : undefined;
   if (kept) return kept;
   const candidates = pool.filter((x) => !exclude.has(x.id));
-  if (candidates.length === 0) throw new SetupError(`Aucun(e) ${label} disponible.`);
+  if (candidates.length === 0) throw new SetupError(`No ${label} available.`);
   return pickOne(candidates, rng);
 }
 
@@ -246,7 +246,7 @@ function fill<T extends { id: string }>(
   const candidates = shuffle(pool.filter((x) => !used.has(x.id) && !exclude.has(x.id)), rng);
   while (out.length < slots) {
     const next = candidates.shift();
-    if (!next) throw new SetupError(`Pas assez de ${label} dans les extensions choisies (${slots} requis).`);
+    if (!next) throw new SetupError(`Not enough ${label} in the selected sets (${slots} needed).`);
     out.push({ item: next });
     used.add(next.id);
   }

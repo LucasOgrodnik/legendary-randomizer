@@ -49,10 +49,12 @@ Dependency direction: `ui → generator → data`. The generator never imports U
 
 ## Conventions
 
-- UI text is **French**; card names stay in their official **English** names.
-- UI wording follows the DC rules ("Pions/Cavaliers" = Checkmate Pawns/Knights starting deck).
+- **All in-app text is English** (labels, notes, error messages), using the official card terms
+  (Mastermind, Scheme, Scheme Twists, Bystanders, Master Strikes…). The user is French-speaking:
+  talk to them in French, but never ship French strings in the UI. (Earlier versions were French.)
+- Starting deck shown as "8 Pawns + 4 Knights" (Checkmate Pawns/Knights).
 - Card ids are kebab-case and must be unique across all sets (enforced by a test).
-- Recoverable draw failures throw `SetupError` (message shown to the user); anything else is a bug.
+- Recoverable draw failures throw `SetupError` (English message shown to the user); anything else is a bug.
 - Commands: `npm run dev`, `npm test`, `npm run build` (runs `tsc -b` then `vite build`).
 - Run/screenshot: `npm run build && npx vite preview`, then drive it with Playwright (phone emulation).
 

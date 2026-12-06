@@ -62,6 +62,6 @@ export interface Scheme {
   requiredVillainGroups?: string[];
   /** Henchman group ids that must be in the villain deck. */
   requiredHenchmen?: string[];
-  /** Human-readable setup reminders (French). */
+  /** Human-readable setup reminders (English). */
   notes?: string[];
 }

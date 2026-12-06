@@ -82,8 +82,8 @@ describe('generateSetup', () => {
   it('flags missing data instead of inventing it', () => {
     const s = gen(2, 1, { mastermind: 'the-joker', scheme: 'merge-earth-with-bizarro-world' });
     expect(s.counts.twists).toBeUndefined();
-    expect(s.notes.join(' ')).toMatch(/Always Leads.*The Joker/);
-    expect(s.notes.join(' ')).toMatch(/Rebondissements/);
+    expect(s.notes.join(' ')).toMatch(/The Joker's Always Leads/);
+    expect(s.notes.join(' ')).toMatch(/Twist count/);
     expect(gen(2, 1, { scheme: 'weaponize-chemo-against-the-city' }).counts.twists).toBe(7);
   });
 
@@ -109,7 +109,7 @@ describe('generateSetup', () => {
     const solo = gen(1, 3, { scheme: 'test-scheme' }, cat);
     expect(ids(solo).v).toEqual(['legion-of-doom']);
     expect(solo.henchmen).toHaveLength(2);
-    expect(solo.notes.some((n) => n.includes('10 cartes'))).toBe(true);
+    expect(solo.notes.some((n) => n.includes('10 cards'))).toBe(true);
   });
 
   it('overflows slots when required groups exceed them', () => {
@@ -124,7 +124,7 @@ describe('generateSetup', () => {
     });
     const o = gen(2, 2, { scheme: 'test-scheme', mastermind: 'captain-cold' }, cat2);
     expect(o.villainGroups).toHaveLength(3);
-    expect(o.notes.some((n) => n.includes('surnombre'))).toBe(true);
+    expect(o.notes.some((n) => n.includes('exceed'))).toBe(true);
   });
 });
 

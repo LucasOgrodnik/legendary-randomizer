@@ -10,15 +10,15 @@ export function SetupView({ setup, onReroll }: Props) {
   const { counts } = setup;
   return (
     <div className="result">
-      <Card title="Cerveau" accent="mastermind">
+      <Card title="Mastermind" accent="mastermind">
         <Row name={setup.mastermind.name} onReroll={() => onReroll({ kind: 'mastermind' })} />
       </Card>
 
-      <Card title="Manigance" accent="scheme">
+      <Card title="Scheme" accent="scheme">
         <Row name={setup.scheme.name} onReroll={() => onReroll({ kind: 'scheme' })} />
       </Card>
 
-      <Card title={`Vilains (${setup.villainGroups.length})`} accent="villain">
+      <Card title={`Villain Groups (${setup.villainGroups.length})`} accent="villain">
         <PickList picks={setup.villainGroups} onReroll={(id) => onReroll({ kind: 'villainGroups', id })} />
       </Card>
 
@@ -26,17 +26,17 @@ export function SetupView({ setup, onReroll }: Props) {
         <PickList picks={setup.henchmen} onReroll={(id) => onReroll({ kind: 'henchmen', id })} />
       </Card>
 
-      <Card title={`Héros (${setup.heroes.length} × ${counts.cardsPerHero} cartes)`} accent="hero">
+      <Card title={`Heroes (${setup.heroes.length} × ${counts.cardsPerHero} cards)`} accent="hero">
         <PickList picks={setup.heroes} onReroll={(id) => onReroll({ kind: 'heroes', id })} />
       </Card>
 
-      <Card title="Mise en place" accent="neutral">
+      <Card title="Setup" accent="neutral">
         <dl className="counts">
-          <dt>Rebondissements</dt><dd>{counts.twists ?? 'voir carte'}</dd>
-          <dt>Témoins (paquet Vilains)</dt><dd>{counts.bystanders}</dd>
-          <dt>Coups du Cerveau</dt><dd>{counts.masterStrikes}</dd>
-          {counts.wounds !== undefined && (<><dt>Blessures</dt><dd>{counts.wounds}</dd></>)}
-          <dt>Deck de départ / joueur</dt><dd>{STARTING_PAWNS} Pions + {STARTING_KNIGHTS} Cavaliers</dd>
+          <dt>Scheme Twists</dt><dd>{counts.twists ?? 'see card'}</dd>
+          <dt>Bystanders (Villain Deck)</dt><dd>{counts.bystanders}</dd>
+          <dt>Master Strikes</dt><dd>{counts.masterStrikes}</dd>
+          {counts.wounds !== undefined && (<><dt>Wounds</dt><dd>{counts.wounds}</dd></>)}
+          <dt>Starting deck (each player)</dt><dd>{STARTING_PAWNS} Pawns + {STARTING_KNIGHTS} Knights</dd>
         </dl>
         {setup.notes.length > 0 && (
           <ul className="notes">
@@ -52,9 +52,9 @@ export function SetupView({ setup, onReroll }: Props) {
 
 function henchmenTitle({ henchmen, counts }: Setup) {
   if (counts.henchmenInCity > 0) {
-    return `Sbires (${counts.henchmanCardsPerGroup} au paquet + ${counts.henchmenInCity} en ville)`;
+    return `Henchmen (${counts.henchmanCardsPerGroup} in deck + ${counts.henchmenInCity} in city)`;
   }
-  return `Sbires (${henchmen.length} × ${counts.henchmanCardsPerGroup} cartes)`;
+  return `Henchmen (${henchmen.length} × ${counts.henchmanCardsPerGroup} cards)`;
 }
 
 function Card({ title, accent, children }: { title: string; accent: string; children: React.ReactNode }) {
@@ -92,7 +92,7 @@ function Row({ name, requiredBy, onReroll }: { name: string; requiredBy?: string
         {requiredBy && <span className="tag">{requiredBy}</span>}
       </div>
       {!requiredBy && (
-        <button className="reroll" onClick={onReroll} aria-label={`Relancer ${name}`} title="Relancer">
+        <button className="reroll" onClick={onReroll} aria-label={`Reroll ${name}`} title="Reroll">
           ↻
         </button>
       )}

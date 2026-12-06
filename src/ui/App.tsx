@@ -38,12 +38,12 @@ export function App() {
     <div className="app">
       <header className="top">
         <h1>Legendary Randomizer</h1>
-        <p className="subtitle">Tirage aléatoire d'un setup Legendary DC</p>
+        <p className="subtitle">Random setup generator for Legendary DC</p>
       </header>
 
       <section className="panel">
-        <h2>Joueurs</h2>
-        <div className="segmented" role="radiogroup" aria-label="Nombre de joueurs">
+        <h2>Players</h2>
+        <div className="segmented" role="radiogroup" aria-label="Number of players">
           {PLAYER_COUNTS.map((n) => (
             <button
               key={n}
@@ -57,7 +57,7 @@ export function App() {
           ))}
         </div>
 
-        <h2>Extensions</h2>
+        <h2>Sets</h2>
         <div className="sets">
           {ALL_SETS.map((s) => (
             <label key={s.id} className="check">
@@ -69,11 +69,11 @@ export function App() {
       </section>
 
       <button className="draw" onClick={draw}>
-        {setup ? 'Nouveau tirage' : 'Tirer un setup'}
+        {setup ? 'New setup' : 'Generate setup'}
       </button>
 
       {error && <p className="error">{error}</p>}
-      {stale && <p className="hint">Le nombre de joueurs a changé : relance un tirage.</p>}
+      {stale && <p className="hint">Player count changed: generate a new setup.</p>}
       {setup && <SetupView setup={setup} onReroll={onReroll} />}
     </div>
   );

@@ -6,7 +6,7 @@ description: >-
   missing, and how to add an expansion. Use when adding/fixing cards or sets, or when a scheme's setup
   looks wrong. Triggers on "add expansion", "new set", "card data", "alwaysLeads", "Always Leads",
   "scheme setup", "wrong twists", "dc-core", "ALL_SETS", "missing scheme", "Joker", "Lex Luthor",
-  "Deathstroke", "voir carte".
+  "Deathstroke", "see card".
 ---
 
 # project — Card data
@@ -47,7 +47,7 @@ Game", "Game Setup", "Solo Mode") and Upper Deck's sponsored previews on icv2.co
   gives examples.
 
 The model tolerates gaps: `alwaysLeads?` undefined ⇒ no constraint + a UI note; `twists?` undefined ⇒
-the UI shows "voir carte" + a note. When filling a gap, also tighten the tests in
+the UI shows "see card" + a note. When filling a gap, also tighten the tests in
 `src/generator/generate.test.ts`.
 
 ## Model notes
@@ -60,9 +60,9 @@ the UI shows "voir carte" + a note. When filling a gap, also tighten the tests i
   `heroes(p)` (override, `undefined` = keep base), `bystanders` (override), `wounds(p)` (only when the
   scheme limits wounds — by default the whole Wound deck is used), `extraVillainGroups`,
   `extraHenchmanGroups`, `requiredVillainGroups`, `requiredHenchmen`. Anything else goes in `notes`
-  (French, displayed as-is). Rulebook: "extra Villain Group" = an 8-card villain group, never henchmen;
+  (English, displayed as-is). Rulebook: "extra Villain Group" = an 8-card villain group, never henchmen;
   "add a Henchman Group" = all 10 cards, even in solo.
-- Names are the official English card names; UI labels are French.
+- Names are the official English card names; UI labels are English too.
 
 ## Adding an expansion
 

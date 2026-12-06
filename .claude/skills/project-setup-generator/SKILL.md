@@ -5,7 +5,7 @@ description: >-
   how required groups (mastermind Always Leads, scheme requirements) fill slots, overflow, and the
   Keep/exclude mechanism used for rerolling and persistence. Use when changing draw rules, debugging a
   wrong setup, or touching rerolls. Triggers on "generateSetup", "reroll", "tirage", "relancer",
-  "SetupError", "BASE_SETUP", "player count", "nombre de joueurs", "surnombre", "Keep".
+  "SetupError", "BASE_SETUP", "player count", "nombre de joueurs", "exceed", "Keep".
 ---
 
 # project — Setup generator
@@ -51,12 +51,12 @@ Sidekicks decks use all cards owned, so wounds are only shown when a scheme sets
 3. **Required picks** (tagged `requiredBy`): mastermind's `alwaysLeads` + scheme `required*`, resolved
    against the **whole catalogue**.
 4. `fill`: required first → kept ids (until slots full) → shuffled random. Required picks are never
-   dropped: if they exceed slots the list **overflows** and a "surnombre" note is added. Tested with
+   dropped: if they exceed slots the list **overflows** and a "exceed the usual count" note is added. Tested with
    synthetic schemes (`withScheme` in the test file) since the real DC schemes with modifiers aren't
    entered yet.
 5. Notes: solo reminders, missing data warnings (`alwaysLeads`/`twists` undefined — see
    [[project-card-data]]), then the scheme's own `notes`.
-6. Not enough cards → `SetupError` (French message, shown in UI).
+6. Not enough cards → `SetupError` (English message, shown in UI).
 
 ## `reroll` invariant
 

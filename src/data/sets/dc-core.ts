@@ -11,7 +11,7 @@ import type { GameSet } from '../types';
  */
 export const dcCoreSet: GameSet = {
   id: 'dc-core',
-  name: 'Legendary DC — Boîte de base',
+  name: 'Legendary DC — Core Set',
   masterminds: [
     { id: 'captain-cold', name: 'Captain Cold', alwaysLeads: 'rogues' },
     { id: 'circe', name: 'Circe', alwaysLeads: 'beastiamorphs' },
@@ -59,7 +59,7 @@ export const dcCoreSet: GameSet = {
     {
       id: 'merge-earth-with-bizarro-world',
       name: 'Merge Earth with Bizarro World',
-      notes: ['Bizarro peut entrer dans la ville sans être pioché du paquet Vilains (son Embuscade se déclenche).'],
+      notes: ['Bizarro can enter the city without being drawn from the Villain Deck (his Ambush still triggers).'],
     },
   ],
 };
