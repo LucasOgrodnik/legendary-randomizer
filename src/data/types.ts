@@ -15,8 +15,11 @@ export interface GameSet {
 export interface Mastermind {
   id: string;
   name: string;
-  /** "Always Leads": id of a villain group OR a henchman group that must be in the villain deck. */
-  alwaysLeads: string;
+  /**
+   * "Always Leads": id of a villain group OR a henchman group that must be in the villain deck
+   * (ignored in solo). Undefined = not yet entered from the card: no constraint applied.
+   */
+  alwaysLeads?: string;
 }
 
 export interface VillainGroup {
@@ -42,8 +45,11 @@ export interface Hero {
 export interface Scheme {
   id: string;
   name: string;
-  /** Number of Scheme Twists, possibly depending on player count. */
-  twists: number | ((players: PlayerCount) => number);
+  /**
+   * Number of Scheme Twists, possibly depending on player count.
+   * Undefined = not yet entered from the card (the UI says to read the card).
+   */
+  twists?: number | ((players: PlayerCount) => number);
   /** Replaces the base hero count. */
   heroes?: (players: PlayerCount) => number | undefined;
   /** Replaces the base number of bystanders in the villain deck. */

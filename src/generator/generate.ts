@@ -8,7 +8,7 @@ import type {
   VillainGroup,
 } from '../data/types';
 import { pickOne, shuffle, type Rng } from './random';
-import { BASE_SETUP, DEFAULT_WOUNDS, MASTER_STRIKES, SHIELD_OFFICERS } from './rules';
+import { BASE_SETUP, CARDS_PER_HERO, MASTER_STRIKES } from './rules';
 
 /** A picked card group. `requiredBy` is set when a rule forced it (it can't be rerolled). */
 export interface Pick<T> {
@@ -25,12 +25,16 @@ export interface Setup {
   henchmen: Pick<HenchmanGroup>[];
   heroes: Pick<Hero>[];
   counts: {
-    twists: number;
+    /** Undefined when the scheme's twist count is not in the data yet. */
+    twists?: number;
     bystanders: number;
-    wounds: number;
+    /** Only set when the scheme limits the wound stack; otherwise use the whole Wound deck. */
+    wounds?: number;
     masterStrikes: number;
-    shieldOfficers: number;
     henchmanCardsPerGroup: number;
+    /** Solo: henchmen from the first group that enter the city before the first turn. */
+    henchmenInCity: number;
+    cardsPerHero: number;
   };
   notes: string[];
 }
@@ -90,9 +94,12 @@ export function generateSetup(opts: GenerateOptions): Setup {
   // Required groups: the mastermind's "Always Leads" + whatever the scheme demands.
   const requiredVillains: Pick<VillainGroup>[] = [];
   const requiredHenchmen: Pick<HenchmanGroup>[] = [];
+  // Solo rule: ignore the mastermind's "Always Leads".
+  const solo = players === 1;
   const lead = `Toujours mené par ${mastermind.name}`;
-  const ledVillain = all.villainGroups.find((v) => v.id === mastermind.alwaysLeads);
-  const ledHenchman = all.henchmen.find((h) => h.id === mastermind.alwaysLeads);
+  const leadId = solo ? undefined : mastermind.alwaysLeads;
+  const ledVillain = all.villainGroups.find((v) => v.id === leadId);
+  const ledHenchman = all.henchmen.find((h) => h.id === leadId);
   if (ledVillain) requiredVillains.push({ item: ledVillain, requiredBy: lead });
   if (ledHenchman) requiredHenchmen.push({ item: ledHenchman, requiredBy: lead });
   for (const id of scheme.requiredVillainGroups ?? []) {
@@ -115,7 +122,20 @@ export function generateSetup(opts: GenerateOptions): Setup {
   if (henchmen.length > henchmanSlots) {
     notes.push(`Groupes obligatoires en surnombre : ${henchmen.length} groupes de Sbires au lieu de ${henchmanSlots}.`);
   }
-  if (players === 1) notes.push('Solo : seulement 3 cartes du groupe de Sbires.');
+  if (solo) {
+    notes.push(
+      `Solo : 2 Sbires de « ${henchmen[0]?.item.name} » dans le paquet Vilains, 2 autres entrent dans la ville avant le 1er tour ; les 6 restants ne servent pas.`,
+      'Solo : on ignore le « Always Leads » du Cerveau.',
+      'Solo : après chaque Rebondissement, placez un Héros du QG coûtant 6 ou moins sous la pioche Héros.',
+    );
+    if (henchmen.length > 1) notes.push('Solo : les groupes de Sbires ajoutés par la Manigance utilisent leurs 10 cartes.');
+  }
+  if (!solo && !mastermind.alwaysLeads) {
+    notes.push(`« Always Leads » de ${mastermind.name} pas encore saisi : vérifiez la carte et ajoutez ce groupe.`);
+  }
+  if (scheme.twists === undefined) {
+    notes.push(`Nombre de Rebondissements de ${scheme.name} pas encore saisi : lisez la carte Manigance.`);
+  }
   notes.push(...(scheme.notes ?? []));
 
   return {
@@ -129,10 +149,11 @@ export function generateSetup(opts: GenerateOptions): Setup {
     counts: {
       twists: typeof scheme.twists === 'function' ? scheme.twists(players) : scheme.twists,
       bystanders: scheme.bystanders ?? base.bystanders,
-      wounds: scheme.wounds?.(players) ?? DEFAULT_WOUNDS,
+      wounds: scheme.wounds?.(players),
       masterStrikes: MASTER_STRIKES,
-      shieldOfficers: SHIELD_OFFICERS,
       henchmanCardsPerGroup: base.henchmanCardsPerGroup,
+      henchmenInCity: base.henchmenInCity,
+      cardsPerHero: CARDS_PER_HERO,
     },
     notes,
   };

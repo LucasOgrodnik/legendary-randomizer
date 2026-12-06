@@ -1,7 +1,7 @@
 {
   "name": "Legendary Randomizer",
   "short_name": "Legendary",
-  "description": "Tirage aléatoire d'un setup Legendary (Marvel)",
+  "description": "Tirage aléatoire d'un setup Legendary DC",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",

@@ -1,6 +1,6 @@
 # Project Instructions
 
-App mobile qui tire au sort un setup du jeu de plateau Legendary (Marvel) : cerveau, manigance, héros, sbires… Stack and code structure: see `project-architecture`.
+App mobile qui tire au sort un setup du jeu de plateau Legendary DC (Upper Deck, 2026) : cerveau, manigance, héros, sbires… Stack and code structure: see `project-architecture`.
 
 ## Code documentation: the skill tree
 

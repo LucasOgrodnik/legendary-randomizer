@@ -38,7 +38,7 @@ export function App() {
     <div className="app">
       <header className="top">
         <h1>Legendary Randomizer</h1>
-        <p className="subtitle">Tirage aléatoire d'un setup Marvel Legendary</p>
+        <p className="subtitle">Tirage aléatoire d'un setup Legendary DC</p>
       </header>
 
       <section className="panel">

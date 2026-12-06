@@ -18,20 +18,30 @@ Pure functions (no DOM, RNG injectable) in `src/generator/`.
 
 | File | Role |
 |---|---|
-| `src/generator/rules.ts` | `BASE_SETUP` by player count; `MASTER_STRIKES`, `DEFAULT_WOUNDS`, `SHIELD_OFFICERS` |
+| `src/generator/rules.ts` | `BASE_SETUP` by player count; `MASTER_STRIKES`, `CARDS_PER_HERO`, `STARTING_PAWNS/KNIGHTS` |
 | `src/generator/generate.ts` | `generateSetup`, `reroll`, `Setup`, `Pick`, `Keep`, `SetupError`, private `fill` |
 | `src/generator/random.ts` | `pickOne`, `shuffle` (Fisher–Yates), `seededRng` (for tests) |
 | `src/generator/generate.test.ts` | Invariants over 300 seeded draws, scheme rules, rerolls |
 
-## Player-count table (`BASE_SETUP`)
+## Player-count table (`BASE_SETUP`) — Legendary DC rulebook
 
-| Players | Villain groups | Henchman groups (cards each) | Bystanders | Heroes |
+| Players | Villain groups | Henchman groups | Bystanders | Heroes |
 |---|---|---|---|---|
-| 1 | 1 | 1 (3) | 1 | 3 |
+| 1 | 1 | 1 (2 cards in deck + 2 enter the city before turn 1) | 1 | 3 |
 | 2 | 2 | 1 (10) | 2 | 5 |
 | 3 | 3 | 1 (10) | 8 | 5 |
-| 4 | 3 | 2 (10) | 8 | 5 |
-| 5 | 4 | 2 (10) | 12 | 6 |
+| 4 | 4 | 2 (10) | 8 | 5 |
+| 5 | 5 | 2 (10) | 16 | 6 |
+
+Differs from Marvel (4p/5p villain groups, 16 bystanders at 5p). Always: 5 Master Strikes, 14 cards per
+hero, each player starts with 8 Checkmate Pawns + 4 Checkmate Knights. Wounds/Bystanders/Supports/
+Sidekicks decks use all cards owned, so wounds are only shown when a scheme sets a number.
+
+## Solo rules applied (rulebook "Solo Setup")
+
+- **Ignore the mastermind's "Always Leads"** (`leadId` is undefined when `players === 1`).
+- Henchmen 2 + 2 (see table); a henchman group added by a scheme uses all 10 cards (note).
+- Note added: after each twist, put a HQ hero costing ≤ 6 under the hero deck.
 
 ## `generateSetup` algorithm
 
@@ -41,9 +51,12 @@ Pure functions (no DOM, RNG injectable) in `src/generator/`.
 3. **Required picks** (tagged `requiredBy`): mastermind's `alwaysLeads` + scheme `required*`, resolved
    against the **whole catalogue**.
 4. `fill`: required first → kept ids (until slots full) → shuffled random. Required picks are never
-   dropped: if they exceed slots the list **overflows** and a "surnombre" note is added (e.g. solo +
-   Secret Invasion + Loki = 2 villain groups).
-5. Not enough cards → `SetupError` (French message, shown in UI).
+   dropped: if they exceed slots the list **overflows** and a "surnombre" note is added. Tested with
+   synthetic schemes (`withScheme` in the test file) since the real DC schemes with modifiers aren't
+   entered yet.
+5. Notes: solo reminders, missing data warnings (`alwaysLeads`/`twists` undefined — see
+   [[project-card-data]]), then the scheme's own `notes`.
+6. Not enough cards → `SetupError` (French message, shown in UI).
 
 ## `reroll` invariant
 

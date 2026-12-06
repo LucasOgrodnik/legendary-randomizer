@@ -1,4 +1,5 @@
 import type { RerollTarget, Pick, Setup } from '../generator/generate';
+import { STARTING_KNIGHTS, STARTING_PAWNS } from '../generator/rules';
 
 interface Props {
   setup: Setup;
@@ -21,21 +22,21 @@ export function SetupView({ setup, onReroll }: Props) {
         <PickList picks={setup.villainGroups} onReroll={(id) => onReroll({ kind: 'villainGroups', id })} />
       </Card>
 
-      <Card title={`Sbires (${setup.henchmen.length} × ${counts.henchmanCardsPerGroup} cartes)`} accent="villain">
+      <Card title={henchmenTitle(setup)} accent="villain">
         <PickList picks={setup.henchmen} onReroll={(id) => onReroll({ kind: 'henchmen', id })} />
       </Card>
 
-      <Card title={`Héros (${setup.heroes.length})`} accent="hero">
+      <Card title={`Héros (${setup.heroes.length} × ${counts.cardsPerHero} cartes)`} accent="hero">
         <PickList picks={setup.heroes} onReroll={(id) => onReroll({ kind: 'heroes', id })} />
       </Card>
 
       <Card title="Mise en place" accent="neutral">
         <dl className="counts">
-          <dt>Rebondissements</dt><dd>{counts.twists}</dd>
+          <dt>Rebondissements</dt><dd>{counts.twists ?? 'voir carte'}</dd>
           <dt>Témoins (paquet Vilains)</dt><dd>{counts.bystanders}</dd>
           <dt>Coups du Cerveau</dt><dd>{counts.masterStrikes}</dd>
-          <dt>Blessures</dt><dd>{counts.wounds}</dd>
-          <dt>Agents du S.H.I.E.L.D.</dt><dd>{counts.shieldOfficers}</dd>
+          {counts.wounds !== undefined && (<><dt>Blessures</dt><dd>{counts.wounds}</dd></>)}
+          <dt>Deck de départ / joueur</dt><dd>{STARTING_PAWNS} Pions + {STARTING_KNIGHTS} Cavaliers</dd>
         </dl>
         {setup.notes.length > 0 && (
           <ul className="notes">
@@ -47,6 +48,13 @@ export function SetupView({ setup, onReroll }: Props) {
       </Card>
     </div>
   );
+}
+
+function henchmenTitle({ henchmen, counts }: Setup) {
+  if (counts.henchmenInCity > 0) {
+    return `Sbires (${counts.henchmanCardsPerGroup} au paquet + ${counts.henchmenInCity} en ville)`;
+  }
+  return `Sbires (${henchmen.length} × ${counts.henchmanCardsPerGroup} cartes)`;
 }
 
 function Card({ title, accent, children }: { title: string; accent: string; children: React.ReactNode }) {

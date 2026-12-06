@@ -1,7 +1,7 @@
 import { ALL_SETS, type PlayerCount } from '../data';
 import { generateSetup, type Keep, type Setup } from '../generator/generate';
 
-const KEY = 'legendary-randomizer:v1';
+const KEY = 'legendary-randomizer:v2';
 
 export interface Settings {
   players: PlayerCount;

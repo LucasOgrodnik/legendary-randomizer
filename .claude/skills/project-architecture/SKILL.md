@@ -11,7 +11,8 @@ description: >-
 
 # project — Code Architecture
 
-Root of the project skill tree. Where a subsystem has its own detailed skill, this links to it;
+Root of the project skill tree. The app targets **Legendary: A DC Deck Building Game** (Upper Deck,
+2026) — not the Marvel game; the first version used Marvel data and was switched to DC. Where a subsystem has its own detailed skill, this links to it;
 otherwise it points at the code. To add or fix skills, follow [[project-skill-maintenance]].
 
 Stack: **client-only PWA** — React 19 + TypeScript + Vite, tests with Vitest. No backend, no network
@@ -49,6 +50,7 @@ Dependency direction: `ui → generator → data`. The generator never imports U
 ## Conventions
 
 - UI text is **French**; card names stay in their official **English** names.
+- UI wording follows the DC rules ("Pions/Cavaliers" = Checkmate Pawns/Knights starting deck).
 - Card ids are kebab-case and must be unique across all sets (enforced by a test).
 - Recoverable draw failures throw `SetupError` (message shown to the user); anything else is a bug.
 - Commands: `npm run dev`, `npm test`, `npm run build` (runs `tsc -b` then `vite build`).
