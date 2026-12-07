@@ -29,7 +29,7 @@ static (Vite `base: './'`), so it can be hosted anywhere (e.g. GitHub Pages).
 | `index.html`, `src/main.tsx` | Entrypoint: mounts `<App/>`, registers the service worker in prod builds only. |
 | `src/data/` | Card catalogue (sets, masterminds, schemes…) + types → [[project-card-data]] |
 | `src/generator/` | Pure setup-drawing engine, player-count rules, RNG, tests → [[project-setup-generator]] |
-| `src/ui/` | React screens (`App.tsx`, `SetupView.tsx`), `storage.ts` (localStorage), `styles.css`; card look (`art.ts`, `Emblem.tsx`, `customArt.ts`) → [[project-ui-cards]] |
+| `src/ui/` | React screens (`App.tsx`, `HomeScreen.tsx`, `RunScreen.tsx`, `HistoryScreen.tsx`, `SetupView.tsx`), navigation/history/backup (`nav.ts`, `history.ts`, `backup.ts`, `persist.ts`) → [[project-history]], `storage.ts` (localStorage), `styles.css`; card look (`art.ts`, `Emblem.tsx`, `customArt.ts`) → [[project-ui-cards]] |
 | `public/` | PWA manifest, SVG icon, minimal network-first service worker |
 | `.github/workflows/deploy-pages.yml` | CI/CD: on push to `main` (or manual run) → `npm ci`, `npm test`, `npm run build`, publish `dist/` to GitHub Pages |
 
@@ -39,12 +39,16 @@ Dependency direction: `ui → generator → data`. The generator never imports U
 
 ## Main flows
 
+0. **Screens**: hash-routed home menu → New Run (`#run`) / History (`#history`); `App` holds the state
+   → [[project-history]].
 1. **Draw**: `App` → `generateSetup({players, setIds, catalogue: ALL_SETS})` → `Setup` rendered by
    `SetupView`.
 2. **Reroll one element**: tap ↻ → `reroll(setup, target, ALL_SETS)` → re-runs `generateSetup` with
    every other non-required pick "kept" and the target excluded. Picks with `requiredBy` show no ↻.
 3. **Persistence**: `ui/storage.ts` saves settings + the setup's ids (`Keep`) on every change; on load,
-   the setup is rebuilt by calling `generateSetup` with everything kept.
+   the setup is rebuilt by calling `generateSetup` with everything kept (`toKeep` / `rebuildSetup`).
+4. **History & backup**: log a game's result → `ui/history.ts`; export/import JSON with history +
+   card pictures → `ui/backup.ts` → [[project-history]].
 
 ---
 
@@ -75,5 +79,6 @@ project-architecture            ← this skill: code-architecture entry point + 
 ├── project-skill-maintenance   ← how to add/fix skills
 ├── project-card-data           ← card catalogue: data model, sets, how to add an expansion
 ├── project-setup-generator     ← draw/reroll algorithm, player-count table, scheme modifiers
-└── project-ui-cards            ← result screen: comic card look, colours/emblems, user card photos
+├── project-ui-cards            ← result screen: comic card look, colours/emblems, user card photos
+└── project-history             ← home menu + hash routing, game history, backup export/import, persistent storage
 ```

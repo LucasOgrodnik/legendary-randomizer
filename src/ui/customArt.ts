@@ -54,3 +54,16 @@ export async function setCustomArt(id: string, file: File) {
   canvas.getContext('2d')!.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
   write({ ...cache, [id]: canvas.toDataURL('image/jpeg', 0.8) });
 }
+
+export function getAllCustomArt(): Record<string, string> {
+  return cache;
+}
+
+/** Adds imported pictures (an imported picture replaces the one on the device). Returns the count. */
+export function importCustomArt(pictures: Record<string, string>): number {
+  const valid = Object.entries(pictures).filter(
+    ([id, url]) => typeof id === 'string' && typeof url === 'string' && url.startsWith('data:image/'),
+  );
+  if (valid.length > 0) write({ ...cache, ...Object.fromEntries(valid) });
+  return valid.length;
+}

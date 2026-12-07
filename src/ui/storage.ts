@@ -24,17 +24,16 @@ export function load(): { settings: Settings; setup?: Setup } {
     const settings = { ...DEFAULT_SETTINGS, ...saved.settings };
     settings.setIds = settings.setIds.filter((id) => ALL_SETS.some((s) => s.id === id));
     if (settings.setIds.length === 0) settings.setIds = DEFAULT_SETTINGS.setIds;
-    const setup = saved.last
-      ? generateSetup({ ...settings, catalogue: ALL_SETS, keep: saved.last })
-      : undefined;
+    const setup = saved.last ? rebuildSetup(settings, saved.last) : undefined;
     return { settings, setup };
   } catch {
     return { settings: DEFAULT_SETTINGS };
   }
 }
 
-export function save(settings: Settings, setup?: Setup) {
-  const last: Keep | undefined = setup && {
+/** The ids that fully describe a setup: required picks are re-derived from mastermind + scheme. */
+export function toKeep(setup: Setup): Keep {
+  return {
     mastermind: setup.mastermind.id,
     scheme: setup.scheme.id,
     villainGroups: setup.villainGroups.filter((p) => !p.requiredBy).map((p) => p.item.id),
@@ -42,6 +41,15 @@ export function save(settings: Settings, setup?: Setup) {
     heroes: setup.heroes.filter((p) => !p.requiredBy).map((p) => p.item.id),
     sideVillainGroups: setup.sideDeck?.villainGroups.map((p) => p.item.id),
   };
+}
+
+/** Rebuilds a setup from its ids (everything kept ⇒ deterministic). May throw SetupError. */
+export function rebuildSetup(settings: Settings, keep: Keep): Setup {
+  return generateSetup({ ...settings, catalogue: ALL_SETS, keep });
+}
+
+export function save(settings: Settings, setup?: Setup) {
+  const last: Keep | undefined = setup && toKeep(setup);
   try {
     localStorage.setItem(KEY, JSON.stringify({ settings, last } satisfies Saved));
   } catch {
