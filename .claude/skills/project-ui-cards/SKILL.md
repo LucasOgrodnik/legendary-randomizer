@@ -21,7 +21,7 @@ Part of the [[project-architecture]] skill tree.
 | `src/ui/art.ts` | `artFor(id, kind)` → `{ c1, c2, emblem }`. Hand-written table keyed by card id; unknown ids fall back to a per-kind default. All schemes share one look (hazard emblem). |
 | `src/ui/Emblem.tsx` | Original simple SVG shapes (64×64, `currentColor`), one per `EmblemName`. No official logos/art. |
 | `src/ui/customArt.ts` | Optional user picture per card id: picked with the camera button on a card, downscaled to 480px JPEG and kept in `localStorage` key `legendary-randomizer:custom-art`. `useCustomArt(id)` (via `useSyncExternalStore`) so every card showing that id updates. Tapping the button again offers to remove it. |
-| `src/ui/styles.css` | Comic styling: Impact-like display font stack, ink borders + hard shadows, sunburst (`repeating-conic-gradient`) + halftone dots on the card art, coloured via CSS vars `--c1/--c2` set inline per card and `--frame` per kind. |
+| `src/ui/styles.css` | Comic styling: display font `--display` = **Bangers** (npm `@fontsource/bangers`, SIL OFL 1.1, latin subset imported in `src/main.tsx`, bundled by Vite so it works offline and on Android, which has no Impact), ink borders + hard shadows, sunburst (`repeating-conic-gradient`) + halftone dots on the card art, coloured via CSS vars `--c1/--c2` set inline per card and `--frame` per kind. |
 
 ## GameCard behaviour
 
