@@ -29,7 +29,7 @@ static (Vite `base: './'`), so it can be hosted anywhere (e.g. GitHub Pages).
 | `index.html`, `src/main.tsx` | Entrypoint: mounts `<App/>`, registers the service worker in prod builds only. |
 | `src/data/` | Card catalogue (sets, masterminds, schemes…) + types → [[project-card-data]] |
 | `src/generator/` | Pure setup-drawing engine, player-count rules, RNG, tests → [[project-setup-generator]] |
-| `src/ui/` | React screens (`App.tsx`, `SetupView.tsx`), `storage.ts` (localStorage), `styles.css` |
+| `src/ui/` | React screens (`App.tsx`, `SetupView.tsx`), `storage.ts` (localStorage), `styles.css`; card look (`art.ts`, `Emblem.tsx`, `customArt.ts`) → [[project-ui-cards]] |
 | `public/` | PWA manifest, SVG icon, minimal network-first service worker |
 | `.github/workflows/deploy-pages.yml` | CI/CD: on push to `main` (or manual run) → `npm ci`, `npm test`, `npm run build`, publish `dist/` to GitHub Pages |
 
@@ -74,5 +74,6 @@ Keep this index in sync with `.claude/skills/`. One line per skill: name, then w
 project-architecture            ← this skill: code-architecture entry point + the index
 ├── project-skill-maintenance   ← how to add/fix skills
 ├── project-card-data           ← card catalogue: data model, sets, how to add an expansion
-└── project-setup-generator     ← draw/reroll algorithm, player-count table, scheme modifiers
+├── project-setup-generator     ← draw/reroll algorithm, player-count table, scheme modifiers
+└── project-ui-cards            ← result screen: comic card look, colours/emblems, user card photos
 ```

@@ -37,7 +37,9 @@ export function App() {
   return (
     <div className="app">
       <header className="top">
-        <h1>Legendary Randomizer</h1>
+        <h1>
+          Legendary <span>Randomizer</span>
+        </h1>
         <p className="subtitle">Random setup generator for Legendary DC</p>
       </header>
 
