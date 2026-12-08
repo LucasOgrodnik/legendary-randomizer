@@ -63,14 +63,16 @@ Dependency direction: `ui → generator → data`. The generator never imports U
 - Commands: `npm run dev`, `npm test`, `npm run build` (runs `tsc -b` then `vite build`).
 - **Deploy:** GitHub Pages via the workflow above; URL `https://<owner>.github.io/legendary-randomizer/`
   (works under that sub-path because Vite `base: './'` and the manifest/SW use relative paths).
-  Requires repo Settings → Pages → Source "GitHub Actions"; the repo is private, which needs a paid
-  GitHub plan for Pages (or making the repo public). The cloud session's GitHub proxy can't call the
+  Requires repo Settings → Pages → Source "GitHub Actions"; the repo is public (Pages on a private
+  repo would need a paid GitHub plan). The cloud session's GitHub proxy can't call the
   Pages API, so that setting is done by the user.
 - **Analytics:** GoatCounter script in `index.html` (account `neohzu`, dashboard
   `https://neohzu.goatcounter.com`). Cookieless, no personal data → no consent banner. Counts one
   pageview per app load (hash routes are not tracked), unique visitors are approximate (per day,
   per browser), offline loads aren't counted, localhost is ignored. `public/sw.js` skips cross-origin
   requests so the SW never caches/answers GoatCounter calls. No other telemetry anywhere.
+  GitHub "Insights → Traffic" only covers the *repo* (github.com pages, clones; 14 days), never the
+  Pages site, and clones are inflated by CI checkouts and Claude sessions: useless for app users.
 - Run/screenshot: `npm run build && npx vite preview`, then drive it with Playwright (phone emulation).
 
 ---
