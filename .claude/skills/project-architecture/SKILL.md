@@ -71,6 +71,10 @@ Dependency direction: `ui → generator → data`. The generator never imports U
   pageview per app load (hash routes are not tracked), unique visitors are approximate (per day,
   per browser), offline loads aren't counted, localhost is ignored. `public/sw.js` skips cross-origin
   requests so the SW never caches/answers GoatCounter calls. No other telemetry anywhere.
+  Reading stats from a cloud session: the `legendary-randomizer` cloud environment holds a read-only
+  GoatCounter token for `neohzu.goatcounter.com` (proxy-injected; never in code), e.g.
+  `curl "https://neohzu.goatcounter.com/api/v0/stats/total?start=YYYY-MM-DD&end=YYYY-MM-DD"`, and
+  `/stats/{hits,browsers,systems,sizes,locations,toprefs}`. Ad/tracker blockers block `gc.zgo.at`.
   GitHub "Insights → Traffic" only covers the *repo* (github.com pages, clones; 14 days), never the
   Pages site, and clones are inflated by CI checkouts and Claude sessions: useless for app users.
 - Run/screenshot: `npm run build && npx vite preview`, then drive it with Playwright (phone emulation).
