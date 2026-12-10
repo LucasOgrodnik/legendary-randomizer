@@ -1,7 +1,8 @@
-import type { Dispatch, SetStateAction } from 'react';
+import { useRef, type Dispatch, type SetStateAction } from 'react';
 import { ALL_SETS, type PlayerCount } from '../data';
 import type { RerollTarget, Setup } from '../generator/generate';
 import { entryFromSetup, upsertEntry, useHistory, type GameResult } from './history';
+import { navigate } from './nav';
 import { ScreenHeader } from './ScreenHeader';
 import { SetupView } from './SetupView';
 import type { Settings } from './storage';
@@ -78,12 +79,15 @@ export function RunScreen({ settings, setSettings, setup, error, loggedId, setLo
 function LogGame({ setup, loggedId, setLoggedId }: { setup: Setup; loggedId?: string; setLoggedId: (id: string) => void }) {
   const history = useHistory();
   const logged = loggedId ? history.find((e) => e.id === loggedId) : undefined;
+  const dialog = useRef<HTMLDialogElement>(null);
 
   const log = (result: GameResult) => {
     const entry = logged ? { ...logged, result } : entryFromSetup(setup, result);
     try {
       upsertEntry(entry);
       setLoggedId(entry.id);
+      dialog.current?.close();
+      navigate('history', { replace: true });
     } catch (e) {
       alert(e instanceof Error ? e.message : String(e));
     }
@@ -91,16 +95,30 @@ function LogGame({ setup, loggedId, setLoggedId }: { setup: Setup; loggedId?: st
 
   return (
     <section className="log-game">
-      <h3 className="caption">Game over?</h3>
-      <div className="result-buttons">
-        <button className={`win ${logged?.result === 'win' ? 'active' : ''}`} onClick={() => log('win')}>
-          Heroes win
+      <button className="game-over" onClick={() => dialog.current?.showModal()}>
+        Game over
+      </button>
+      {logged && <p className="log-status">✓ Saved in History ({logged.result === 'win' ? 'Heroes won' : 'Mastermind won'})</p>}
+
+      <dialog
+        ref={dialog}
+        className="modal"
+        aria-labelledby="game-over-title"
+        onClick={(e) => e.target === e.currentTarget && dialog.current?.close()}
+      >
+        <h3 id="game-over-title">Who won?</h3>
+        <div className="result-buttons">
+          <button className={`win ${logged?.result === 'win' ? 'active' : ''}`} onClick={() => log('win')}>
+            Heroes win
+          </button>
+          <button className={`loss ${logged?.result === 'loss' ? 'active' : ''}`} onClick={() => log('loss')}>
+            Mastermind wins
+          </button>
+        </div>
+        <button className="small-btn" onClick={() => dialog.current?.close()}>
+          Cancel
         </button>
-        <button className={`loss ${logged?.result === 'loss' ? 'active' : ''}`} onClick={() => log('loss')}>
-          Mastermind wins
-        </button>
-      </div>
-      <p className="log-status">{logged ? '✓ Saved in History' : 'Tap the result to save this game in History.'}</p>
+      </dialog>
     </section>
   );
 }

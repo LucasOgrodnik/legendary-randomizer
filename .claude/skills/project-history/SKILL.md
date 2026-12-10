@@ -18,7 +18,7 @@ Part of the [[project-architecture]] skill tree.
 
 Route = URL hash: `''` → `HomeScreen`, `#run` → `RunScreen`, `#history` → `HistoryScreen`.
 `useRoute()` listens to `hashchange`, so the phone's back gesture returns to the menu.
-`navigate(to)` pushes a hash; `backToMenu()` (the "‹ Menu" button, `ScreenHeader.tsx`) uses
+`navigate(to)` pushes a hash (`{ replace: true }` swaps the current screen instead); `backToMenu()` (the "‹ Menu" button, `ScreenHeader.tsx`) uses
 `history.back()` if the user navigated in-app, else `location.replace('#')` (page opened/reloaded
 directly on a screen: going back would leave the app).
 
@@ -32,8 +32,11 @@ exists; other Legendary boxes come later — that will need a universe concept a
   `{ id, date (ISO), players, setIds, keep: Keep, names: {mastermind, scheme, heroes[]}, result? }`,
   newest first. `names` is a snapshot so the list reads fine even if card data changes; `keep` (from
   `toKeep` in `storage.ts`) lets "Open" rebuild the exact setup via `rebuildSetup` (may throw).
-- Logging: under the setup in `RunScreen`, "Heroes win" / "Mastermind wins". First tap creates the
-  entry (`entryFromSetup`), later taps update it: `App.loggedId` tracks the entry of the setup on screen
+- Logging: under the setup in `RunScreen`, a "Game over" button opens a native `<dialog>` modal
+  ("Who won?": Heroes win / Mastermind wins / Cancel; tapping the backdrop closes it). Picking a result
+  saves it then goes to History with `navigate('history', { replace: true })`, so back from History
+  returns to the menu, not the finished run. First save creates the entry (`entryFromSetup`), later ones
+  update it: `App.loggedId` tracks the entry of the setup on screen (a "✓ Saved" line shows its result)
   and is reset on every new draw/reroll (so a rerolled setup is a new game). Not persisted across reload.
 - History screen: stats (games, heroes wins, win rate over games with a result), list with result badge
   (tap toggles win/loss), Open (loads into New Run with its players/sets), Delete (confirm).

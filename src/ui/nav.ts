@@ -24,9 +24,12 @@ export function useRoute(): Route {
 /** True once the user navigated inside the app: the previous history entry is then ours. */
 let navigatedInApp = false;
 
-export function navigate(to: Route) {
+/** `replace`: swap the current screen instead of stacking it (back then skips the screen left). */
+export function navigate(to: Route, { replace = false } = {}) {
   navigatedInApp = true;
-  location.hash = to === 'home' ? '' : to;
+  const hash = to === 'home' ? '' : to;
+  if (replace) location.replace(`#${hash}`);
+  else location.hash = hash;
   window.scrollTo(0, 0);
 }
 
