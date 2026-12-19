@@ -74,7 +74,9 @@ Dependency direction: `ui → generator → data`. The generator never imports U
   Reading stats from a cloud session: the `legendary-randomizer` cloud environment holds a read-only
   GoatCounter token for `neohzu.goatcounter.com` (proxy-injected; never in code), e.g.
   `curl "https://neohzu.goatcounter.com/api/v0/stats/total?start=YYYY-MM-DD&end=YYYY-MM-DD"`, and
-  `/stats/{hits,browsers,systems,sizes,locations,toprefs}`. Ad/tracker blockers block `gc.zgo.at`.
+  `/stats/{hits,browsers,systems,sizes,locations,toprefs}`. `end` is exclusive (pass tomorrow to
+  include today); counts are visitors, and `hits[].stats[].daily` gives the per-day split. A one-off
+  HTML "Not found" page can come back: retry before assuming the endpoint is wrong. Ad/tracker blockers block `gc.zgo.at`.
   GitHub "Insights → Traffic" only covers the *repo* (github.com pages, clones; 14 days), never the
   Pages site, and clones are inflated by CI checkouts and Claude sessions: useless for app users.
 - Run/screenshot: `npm run build && npx vite preview`, then drive it with Playwright (phone emulation).
